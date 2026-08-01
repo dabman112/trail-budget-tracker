@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trail — Daily Money Tracker</title>
+<meta name="description" content="Track daily income, outcome and investments. See your money daily, weekly, monthly and yearly — with smart nudges that keep it moving.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="brand">
+    <span class="brand-mark">₦</span>
+    <span class="brand-name">Trail</span>
+  </a>
+  <div class="nav-actions">
+    <a href="dashboard.html" class="link-btn">Sign in</a>
+    <a href="dashboard.html" class="btn btn-primary">Get started</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <p class="eyebrow">Income · Outcome · Investment — your personal tracker</p>
+  <h1>Master your money,<br>one day at a time.</h1>
+  <p class="hero-sub">Trail tracks your daily spending, keeps your wallet balance live, and shows your money daily, weekly, monthly and yearly — with plain-language nudges so it never stops moving.</p>
+  <div class="hero-actions">
+    <a href="dashboard.html" class="btn btn-primary btn-lg">Start tracking — free</a>
+    <a href="dashboard.html" class="btn btn-ghost btn-lg">Sign in</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <p class="stat-label">Total income</p>
+      <p class="stat-value stat-income">₦<span data-count="1250000">0</span></p>
+    </div>
+    <div class="stat">
+      <p class="stat-label">Total outcome</p>
+      <p class="stat-value stat-outcome">₦<span data-count="820400">0</span></p>
+    </div>
+    <div class="stat">
+      <p class="stat-label">Total investment</p>
+      <p class="stat-value stat-investment">₦<span data-count="300000">0</span></p>
+    </div>
+    <div class="stat stat-balance">
+      <p class="stat-label">Wallet balance</p>
+      <p class="stat-value">₦<span data-count="129600">0</span></p>
+    </div>
+  </div>
+  <p class="hero-range">Daily · Weekly · Monthly · Yearly</p>
+</header>
+
+<section class="section-intro">
+  <h2>Everything your money day needs</h2>
+  <p>Built around one idea: small daily money habits compound into big financial control.</p>
+</section>
+
+<section class="feature-grid">
+  <article class="feature-card">
+    <div class="feature-icon icon-income">↑</div>
+    <h3>Income & outcome tracking</h3>
+    <p>Log every inflow and outflow in seconds, sorted into categories built for everyday life.</p>
+  </article>
+  <article class="feature-card">
+    <div class="feature-icon icon-range">⟲</div>
+    <h3>Daily, weekly, monthly & yearly views</h3>
+    <p>Zoom into today or zoom out on the year — charts adapt to whichever frame you pick.</p>
+  </article>
+  <article class="feature-card">
+    <div class="feature-icon icon-investment">↗</div>
+    <h3>Investment tracking & reminders</h3>
+    <p>Track what you put aside and get gentle daily nudges to keep your money working.</p>
+  </article>
+  <article class="feature-card">
+    <div class="feature-icon icon-smart">✦</div>
+    <h3>Smart recommendations</h3>
+    <p>Plain-language analysis tells you when to trim spending or push more into investment.</p>
+  </article>
+  <article class="feature-card">
+    <div class="feature-icon icon-checklist">✓</div>
+    <h3>Daily money checklist</h3>
+    <p>Five simple habits checked off each day keep you honest — build streaks, stay disciplined.</p>
+  </article>
+  <article class="feature-card">
+    <div class="feature-icon icon-safe">◆</div>
+    <h3>Private by default</h3>
+    <p>Everything lives on your device. No account required to try it, no data leaves your browser.</p>
+  </article>
+</section>
+
+<section class="showcase">
+  <div class="showcase-row">
+    <div class="showcase-text">
+      <h3>Cash flow at a glance</h3>
+      <p>Income, outcome and investment plotted together so you always know which direction your money is moving.</p>
+    </div>
+    <div class="showcase-visual chart-mock">
+      <svg viewBox="0 0 300 120" class="mock-line">
+        <polyline points="0,90 40,70 80,80 120,40 160,55 200,20 240,35 300,10" fill="none" stroke="#34D399" stroke-width="3"/>
+        <polyline points="0,100 40,95 80,60 120,85 160,70 200,90 240,60 300,75" fill="none" stroke="#FB7185" stroke-width="3"/>
+      </svg>
+    </div>
+  </div>
+  <div class="showcase-row reverse">
+    <div class="showcase-text">
+      <h3>Wallet balance, always live</h3>
+      <p>Your current balance updates with every entry — no mental maths, no spreadsheet, no guessing.</p>
+    </div>
+    <div class="showcase-visual balance-mock">
+      <p class="mock-label">WALLET BALANCE</p>
+      <p class="mock-balance">₦129,600</p>
+    </div>
+  </div>
+  <div class="showcase-row">
+    <div class="showcase-text">
+      <h3>Spot the leaks</h3>
+      <p>Category breakdowns reveal exactly where your outcome concentrates — food, transport, subscriptions.</p>
+    </div>
+    <div class="showcase-visual donut-mock">
+      <svg viewBox="0 0 120 120" class="mock-donut">
+        <circle cx="60" cy="60" r="45" fill="none" stroke="#242430" stroke-width="18"/>
+        <circle cx="60" cy="60" r="45" fill="none" stroke="#E8B54D" stroke-width="18" stroke-dasharray="120 283" stroke-dashoffset="0"/>
+        <circle cx="60" cy="60" r="45" fill="none" stroke="#FB7185" stroke-width="18" stroke-dasharray="80 283" stroke-dashoffset="-120"/>
+        <circle cx="60" cy="60" r="45" fill="none" stroke="#34D399" stroke-width="18" stroke-dasharray="60 283" stroke-dashoffset="-200"/>
+      </svg>
+    </div>
+  </div>
+  <div class="showcase-row reverse">
+    <div class="showcase-text">
+      <h3>A daily money ritual</h3>
+      <p>A five-point checklist turns tracking into a habit. Streaks keep you coming back.</p>
+    </div>
+    <div class="showcase-visual checklist-mock">
+      <div class="mock-check done">Log today's spending</div>
+      <div class="mock-check done">Check wallet balance</div>
+      <div class="mock-check">Review one category</div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <h2>Your future self is watching today's spending.</h2>
+  <p>No sign-up needed to try it. Add your first entry in under a minute.</p>
+  <a href="dashboard.html" class="btn btn-primary btn-lg">Open the dashboard</a>
+</section>
+
+<footer class="footer">
+  <p>© 2026 Trail. Track. Save. Invest.</p>
+  <p class="footer-note">Trail does not offer investment services — it reminds you to invest, your way.</p>
+</footer>
+
+<script src="js/landing.js"></script>
+</body>
+</html>

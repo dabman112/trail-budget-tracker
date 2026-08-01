@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Trail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dashboard-body">
+
+  <header class="app-header">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">₦</span>
+      <span class="brand-name">Trail</span>
+    </a>
+    <nav class="range-tabs" role="tablist" aria-label="Time range">
+      <button class="range-tab is-active" data-range="daily">Daily</button>
+      <button class="range-tab" data-range="weekly">Weekly</button>
+      <button class="range-tab" data-range="monthly">Monthly</button>
+      <button class="range-tab" data-range="yearly">Yearly</button>
+    </nav>
+    <button class="btn btn-primary" id="openModalBtn">+ Add entry</button>
+  </header>
+
+  <main class="wrap">
+
+    <section class="balance-hero" aria-label="Wallet balance">
+      <div class="balance-hero-main">
+        <p class="balance-label">Wallet balance</p>
+        <p class="balance-value"><span class="currency">₦</span><span id="walletBalance">0</span></p>
+      </div>
+      <div class="streak-chip" id="streakStamp">
+        <span id="streakCount">0</span>
+        <small>day streak</small>
+      </div>
+    </section>
+
+    <section class="summary-grid">
+      <div class="sum-card sum-income">
+        <p class="sum-label">Income</p>
+        <p class="sum-value">₦<span id="totalIncome">0</span></p>
+      </div>
+      <div class="sum-card sum-outcome">
+        <p class="sum-label">Outcome</p>
+        <p class="sum-value">₦<span id="totalOutcome">0</span></p>
+      </div>
+      <div class="sum-card sum-investment">
+        <p class="sum-label">Investment</p>
+        <p class="sum-value">₦<span id="totalInvestment">0</span></p>
+      </div>
+    </section>
+
+    <section class="recommendation" id="recommendation" hidden>
+      <p id="recommendationText"></p>
+    </section>
+
+    <section class="charts-grid">
+      <div class="chart-card">
+        <h2>Cash flow</h2>
+        <canvas id="cashFlowChart" height="220"></canvas>
+      </div>
+      <div class="chart-card">
+        <h2>Where it goes</h2>
+        <canvas id="categoryChart" height="220"></canvas>
+      </div>
+    </section>
+
+    <section class="checklist-card">
+      <div class="checklist-head">
+        <h2>Today's money ritual</h2>
+        <span class="checklist-progress" id="checklistProgress">0 / 5</span>
+      </div>
+      <ul class="checklist" id="checklist"></ul>
+    </section>
+
+    <section class="log-card">
+      <div class="log-head">
+        <h2>Entries</h2>
+      </div>
+      <ul class="log-list" id="logList">
+        <li class="log-empty" id="logEmpty">Nothing logged for this range yet. Add your first entry above.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <form class="modal" id="transactionForm">
+      <div class="modal-head">
+        <h2>Add entry</h2>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="type-toggle" role="radiogroup" aria-label="Entry type">
+        <button type="button" class="type-btn is-active" data-type="income">Income</button>
+        <button type="button" class="type-btn" data-type="outcome">Outcome</button>
+        <button type="button" class="type-btn" data-type="investment">Investment</button>
+      </div>
+      <input type="hidden" id="entryType" value="income">
+
+      <label class="field">
+        <span>Amount (₦)</span>
+        <input type="number" id="entryAmount" min="1" step="1" required placeholder="e.g. 5000">
+      </label>
+
+      <label class="field" id="categoryField">
+        <span>Category</span>
+        <select id="entryCategory">
+          <option value="food">Food</option>
+          <option value="transport">Transport</option>
+          <option value="subscriptions">Subscriptions</option>
+          <option value="rent">Rent</option>
+          <option value="health">Health</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Date</span>
+        <input type="date" id="entryDate" required>
+      </label>
+
+      <p class="field-error" id="formError" hidden>Enter an amount greater than zero.</p>
+
+      <button type="submit" class="btn btn-primary btn-block">Save entry</button>
+    </form>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,349 @@
+/* ===== State ===== */
+let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+let activeRange = "monthly";
+let activeType = "income";
+
+const CHECKLIST_ITEMS = [
+  "Log today's spending",
+  "Check wallet balance",
+  "Review one category",
+  "Put something into investment",
+  "No impulse purchases today"
+];
+
+const CATEGORY_COLORS = {
+  food: "#B4432F",
+  transport: "#B8862E",
+  subscriptions: "#2A3C5E",
+  rent: "#6B6558",
+  health: "#2F6D5B",
+  other: "#8C8365"
+};
+
+/* ===== Storage helpers ===== */
+function saveTransactions() {
+  localStorage.setItem("transactions", JSON.stringify(transactions));
+}
+
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function getChecklistState(dateKey) {
+  const raw = localStorage.getItem("checklist-" + dateKey);
+  return raw ? JSON.parse(raw) : CHECKLIST_ITEMS.map(() => false);
+}
+
+function saveChecklistState(dateKey, state) {
+  localStorage.setItem("checklist-" + dateKey, JSON.stringify(state));
+}
+
+/* ===== Date range filtering ===== */
+function isInRange(dateStr, range) {
+  const d = new Date(dateStr + "T00:00:00");
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  if (range === "daily") {
+    return d.getTime() === startOfToday.getTime();
+  }
+  if (range === "weekly") {
+    const weekAgo = new Date(startOfToday);
+    weekAgo.setDate(weekAgo.getDate() - 6);
+    return d >= weekAgo && d <= startOfToday;
+  }
+  if (range === "monthly") {
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+  }
+  if (range === "yearly") {
+    return d.getFullYear() === now.getFullYear();
+  }
+  return true;
+}
+
+function filteredTransactions() {
+  return transactions.filter(t => isInRange(t.date, activeRange));
+}
+
+/* ===== Rendering: summary cards + wallet balance ===== */
+function renderSummary() {
+  const list = filteredTransactions();
+  const sum = type => list.filter(t => t.type === type).reduce((a, t) => a + t.amount, 0);
+
+  const income = sum("income");
+  const outcome = sum("outcome");
+  const investment = sum("investment");
+
+  // Wallet balance always reflects all-time totals, not just the filtered range
+  const allIncome = transactions.filter(t => t.type === "income").reduce((a, t) => a + t.amount, 0);
+  const allOutcome = transactions.filter(t => t.type === "outcome").reduce((a, t) => a + t.amount, 0);
+  const allInvestment = transactions.filter(t => t.type === "investment").reduce((a, t) => a + t.amount, 0);
+  const balance = allIncome - allOutcome - allInvestment;
+
+  document.getElementById("totalIncome").textContent = income.toLocaleString();
+  document.getElementById("totalOutcome").textContent = outcome.toLocaleString();
+  document.getElementById("totalInvestment").textContent = investment.toLocaleString();
+  document.getElementById("walletBalance").textContent = balance.toLocaleString();
+
+  renderRecommendation(income, outcome);
+}
+
+function renderRecommendation(income, outcome) {
+  const banner = document.getElementById("recommendation");
+  const text = document.getElementById("recommendationText");
+
+  if (income === 0 && outcome === 0) {
+    banner.hidden = true;
+    return;
+  }
+
+  if (income > 0 && outcome > income * 0.8) {
+    text.textContent = "Outcome has crossed 80% of income for this range — worth trimming a category before it eats the rest.";
+    banner.hidden = false;
+  } else if (income > 0 && outcome < income * 0.4) {
+    text.textContent = "Outcome is well under control this range. A good moment to move some of the difference into investment.";
+    banner.hidden = false;
+  } else {
+    banner.hidden = true;
+  }
+}
+
+/* ===== Rendering: transaction log ===== */
+function renderLog() {
+  const listEl = document.getElementById("logList");
+  const list = filteredTransactions().slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  listEl.innerHTML = "";
+
+  if (list.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "log-empty";
+    empty.textContent = "Nothing logged for this range yet. Add your first entry above.";
+    listEl.appendChild(empty);
+    return;
+  }
+
+  list.forEach(t => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <span class="log-date">${t.date}</span>
+      <span class="log-category">${t.type === "income" ? "income" : t.category}</span>
+      <span class="log-amount ${t.type}">${t.type === "income" ? "+" : "-"}₦${t.amount.toLocaleString()}</span>
+      <button class="log-delete" data-id="${t.id}" aria-label="Delete entry">&times;</button>
+    `;
+    listEl.appendChild(li);
+  });
+
+  listEl.querySelectorAll(".log-delete").forEach(btn => {
+    btn.addEventListener("click", () => {
+      transactions = transactions.filter(t => String(t.id) !== btn.dataset.id);
+      saveTransactions();
+      renderAll();
+    });
+  });
+}
+
+/* ===== Charts ===== */
+let cashFlowChartInstance = null;
+let categoryChartInstance = null;
+
+function renderCharts() {
+  const list = filteredTransactions();
+
+  // Cash flow: group by date
+  const byDate = {};
+  list.forEach(t => {
+    byDate[t.date] = byDate[t.date] || { income: 0, outcome: 0 };
+    if (t.type === "income") byDate[t.date].income += t.amount;
+    if (t.type === "outcome") byDate[t.date].outcome += t.amount;
+  });
+  const dates = Object.keys(byDate).sort();
+  const incomeSeries = dates.map(d => byDate[d].income);
+  const outcomeSeries = dates.map(d => byDate[d].outcome);
+
+  const cashFlowCtx = document.getElementById("cashFlowChart");
+  if (cashFlowChartInstance) cashFlowChartInstance.destroy();
+  cashFlowChartInstance = new Chart(cashFlowCtx, {
+    type: "line",
+    data: {
+      labels: dates.length ? dates : ["No data"],
+      datasets: [
+        {
+          label: "Income",
+          data: dates.length ? incomeSeries : [0],
+          borderColor: "#2F6D5B",
+          backgroundColor: "rgba(47,109,91,0.12)",
+          fill: true,
+          tension: 0.3
+        },
+        {
+          label: "Outcome",
+          data: dates.length ? outcomeSeries : [0],
+          borderColor: "#B4432F",
+          backgroundColor: "rgba(180,67,47,0.12)",
+          fill: true,
+          tension: 0.3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { font: { family: "IBM Plex Mono", size: 11 } } } },
+      scales: {
+        x: { ticks: { font: { family: "IBM Plex Mono", size: 10 } } },
+        y: { ticks: { font: { family: "IBM Plex Mono", size: 10 } } }
+      }
+    }
+  });
+
+  // Category breakdown: outcome only
+  const byCategory = {};
+  list.filter(t => t.type === "outcome").forEach(t => {
+    byCategory[t.category] = (byCategory[t.category] || 0) + t.amount;
+  });
+  const categories = Object.keys(byCategory);
+
+  const categoryCtx = document.getElementById("categoryChart");
+  if (categoryChartInstance) categoryChartInstance.destroy();
+  categoryChartInstance = new Chart(categoryCtx, {
+    type: "doughnut",
+    data: {
+      labels: categories.length ? categories : ["No outcome yet"],
+      datasets: [{
+        data: categories.length ? categories.map(c => byCategory[c]) : [1],
+        backgroundColor: categories.length
+          ? categories.map(c => CATEGORY_COLORS[c] || "#8C8365")
+          : ["#D8D3C4"]
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: "bottom", labels: { font: { family: "IBM Plex Mono", size: 11 } } } }
+    }
+  });
+}
+
+/* ===== Checklist + streak ===== */
+function renderChecklist() {
+  const dateKey = todayKey();
+  const state = getChecklistState(dateKey);
+  const listEl = document.getElementById("checklist");
+  listEl.innerHTML = "";
+
+  CHECKLIST_ITEMS.forEach((label, i) => {
+    const li = document.createElement("li");
+    if (state[i]) li.classList.add("is-done");
+    li.innerHTML = `
+      <input type="checkbox" id="check-${i}" ${state[i] ? "checked" : ""}>
+      <label for="check-${i}">${label}</label>
+    `;
+    li.querySelector("input").addEventListener("change", (e) => {
+      state[i] = e.target.checked;
+      saveChecklistState(dateKey, state);
+      renderChecklist();
+      renderStreak();
+    });
+    listEl.appendChild(li);
+  });
+
+  const done = state.filter(Boolean).length;
+  document.getElementById("checklistProgress").textContent = `${done} / ${CHECKLIST_ITEMS.length}`;
+}
+
+function renderStreak() {
+  let streak = 0;
+  const cursor = new Date();
+  // Count backwards from today; today counts only if fully complete
+  for (let i = 0; i < 365; i++) {
+    const key = cursor.toISOString().slice(0, 10);
+    const state = getChecklistState(key);
+    const complete = state.length > 0 && state.every(Boolean);
+    if (complete) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  document.getElementById("streakCount").textContent = streak;
+}
+
+/* ===== Master render ===== */
+function renderAll() {
+  renderSummary();
+  renderLog();
+  renderCharts();
+  renderChecklist();
+  renderStreak();
+}
+
+/* ===== Range tabs ===== */
+document.querySelectorAll(".range-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".range-tab").forEach(b => b.classList.remove("is-active"));
+    btn.classList.add("is-active");
+    activeRange = btn.dataset.range;
+    renderAll();
+  });
+});
+
+/* ===== Modal open/close ===== */
+const modalOverlay = document.getElementById("modalOverlay");
+const form = document.getElementById("transactionForm");
+
+function openModal() {
+  document.getElementById("entryDate").value = todayKey();
+  modalOverlay.hidden = false;
+}
+function closeModal() {
+  modalOverlay.hidden = true;
+  form.reset();
+  document.getElementById("formError").hidden = true;
+}
+
+document.getElementById("openModalBtn").addEventListener("click", openModal);
+document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+modalOverlay.addEventListener("click", (e) => {
+  if (e.target === modalOverlay) closeModal();
+});
+
+/* ===== Type toggle ===== */
+document.querySelectorAll(".type-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("is-active"));
+    btn.classList.add("is-active");
+    activeType = btn.dataset.type;
+    document.getElementById("entryType").value = activeType;
+    document.getElementById("categoryField").style.display = activeType === "outcome" ? "flex" : "none";
+  });
+});
+// Category only meaningful for outcome; hide it by default state check
+document.getElementById("categoryField").style.display = "none";
+
+/* ===== Form submit ===== */
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const amount = Number(document.getElementById("entryAmount").value);
+  const date = document.getElementById("entryDate").value;
+  const category = document.getElementById("entryCategory").value;
+  const type = document.getElementById("entryType").value;
+
+  if (!amount || amount <= 0 || !date) {
+    document.getElementById("formError").hidden = false;
+    return;
+  }
+
+  transactions.push({
+    id: Date.now(),
+    amount,
+    type,
+    category: type === "outcome" ? category : type,
+    date
+  });
+  saveTransactions();
+  closeModal();
+  renderAll();
+});
+
+/* ===== Init ===== */
+renderAll();
