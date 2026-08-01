@@ -294,12 +294,28 @@ const form = document.getElementById("transactionForm");
 function openModal() {
   document.getElementById("entryDate").value = todayKey();
   modalOverlay.hidden = false;
+  // Push a history entry so the back button/gesture closes the modal
+  // instead of navigating away from the page.
+  history.pushState({ modalOpen: true }, "");
 }
 function closeModal() {
+  const wasOpenViaHistory = history.state && history.state.modalOpen;
   modalOverlay.hidden = true;
   form.reset();
   document.getElementById("formError").hidden = true;
+  if (wasOpenViaHistory) {
+    history.back();
+  }
 }
+
+// If the user presses back/gesture while the modal is open, just close it.
+window.addEventListener("popstate", () => {
+  if (!modalOverlay.hidden) {
+    modalOverlay.hidden = true;
+    form.reset();
+    document.getElementById("formError").hidden = true;
+  }
+});
 
 document.getElementById("openModalBtn").addEventListener("click", openModal);
 document.getElementById("closeModalBtn").addEventListener("click", closeModal);
