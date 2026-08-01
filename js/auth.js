@@ -1,12 +1,12 @@
 /*
-  PLACEHOLDER AUTH LOGIC
-  -----------------------
-  This is not real authentication yet — no server, no verification email.
-  It exists so the sign-up/login pages are functional while we wait to
-  wire up Supabase. Once Supabase is set up, the two functions below
-  (handleSignup and handleLogin) get replaced with real Supabase calls —
-  the HTML/CSS does not need to change.
+  REAL AUTH LOGIC — powered by Supabase.
+  Sign up sends a verification email (Supabase handles this automatically
+  since "Confirm email" is enabled). The user can only log in after
+  clicking the link in that email.
 */
+
+const signupForm = document.getElementById("signupForm");
+const loginForm = document.getElementById("loginForm");
 
 // Password show/hide toggles
 document.querySelectorAll(".password-toggle").forEach(btn => {
@@ -19,11 +19,8 @@ document.querySelectorAll(".password-toggle").forEach(btn => {
   });
 });
 
-const signupForm = document.getElementById("signupForm");
-const loginForm = document.getElementById("loginForm");
-
 if (signupForm) {
-  signupForm.addEventListener("submit", (e) => {
+  signupForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("signupName").value.trim();
     const email = document.getElementById("signupEmail").value.trim();
@@ -31,6 +28,7 @@ if (signupForm) {
     const confirm = document.getElementById("signupConfirm").value;
     const errorEl = document.getElementById("signupError");
     const noteEl = document.getElementById("signupNote");
+    const submitBtn = signupForm.querySelector("button[type=submit]");
 
     errorEl.hidden = true;
     noteEl.hidden = true;
@@ -46,24 +44,41 @@ if (signupForm) {
       return;
     }
 
-    // Placeholder: store a mock account locally.
-    // Real version: supabase.auth.signUp({ email, password })
-    const mockUser = { name, email, role: "user" };
-    localStorage.setItem("trail-current-user", JSON.stringify(mockUser));
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Creating account…";
 
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: name }
+      }
+    });
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Create account";
+
+    if (error) {
+      errorEl.textContent = error.message;
+      errorEl.hidden = false;
+      return;
+    }
+
+    // Email confirmation is on, so there's no session yet.
+    noteEl.textContent = "Account created! Check your email for a verification link, then sign in.";
     noteEl.hidden = false;
-    setTimeout(() => {
-      window.location.href = "dashboard.html";
-    }, 1200);
+    signupForm.reset();
   });
 }
 
 if (loginForm) {
-  loginForm.addEventListener("submit", (e) => {
+  loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
     const errorEl = document.getElementById("loginError");
+    const submitBtn = loginForm.querySelector("button[type=submit]");
+
     errorEl.hidden = true;
 
     if (!email || !password) {
@@ -72,10 +87,21 @@ if (loginForm) {
       return;
     }
 
-    // Placeholder: accept any email/password combo for now.
-    // Real version: supabase.auth.signInWithPassword({ email, password })
-    const mockUser = { email, role: "user" };
-    localStorage.setItem("trail-current-user", JSON.stringify(mockUser));
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Signing in…";
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Sign in";
+
+    if (error) {
+      // Supabase returns "Email not confirmed" if they haven't clicked the link yet
+      errorEl.textContent = error.message;
+      errorEl.hidden = false;
+      return;
+    }
+
     window.location.href = "dashboard.html";
   });
 }

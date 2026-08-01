@@ -302,6 +302,10 @@ button { font-family: inherit; cursor: pointer; }
   transition: background 0.2s, color 0.2s;
 }
 .range-tab.is-active { background: var(--gold); color: var(--ink); }
+.header-right { display: flex; align-items: center; gap: 14px; }
+.user-email { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-on-ink-muted); }
+.app-header .btn-ghost { border-color: var(--ink-line); }
+.app-header .btn-ghost:hover { background: var(--ink-raised); }
 .range-tab:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
@@ -454,7 +458,139 @@ button { font-family: inherit; cursor: pointer; }
 }
 .field-error { color: var(--outcome); font-size: 0.82rem; margin: -6px 0 0; }
 
-/* ===== Responsive ===== */
+/* ===== Auth pages: centered glow card ===== */
+.cosmic-body {
+  margin: 0;
+  min-height: 100vh;
+  background: #0A0A10;
+  overflow-x: hidden;
+}
+
+.cosmic-bg {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(232,181,77,0.10), transparent 55%),
+    radial-gradient(ellipse at 75% 75%, rgba(52,211,153,0.08), transparent 55%),
+    #0A0A10;
+  overflow: hidden;
+  z-index: 0;
+}
+.streak {
+  position: absolute;
+  width: 180px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(232,181,77,0.55), transparent);
+  transform: rotate(-25deg);
+  animation: streak-move 7s linear infinite;
+  opacity: 0;
+}
+.streak.s1 { top: 20%; left: -20%; animation-delay: 0s; }
+.streak.s2 { top: 55%; left: -20%; animation-delay: 2s; background: linear-gradient(90deg, transparent, rgba(52,211,153,0.5), transparent); }
+.streak.s3 { top: 75%; left: -20%; animation-delay: 4.5s; }
+.streak.s4 { top: 38%; left: -20%; animation-delay: 6s; background: linear-gradient(90deg, transparent, rgba(251,113,133,0.4), transparent); }
+
+@keyframes streak-move {
+  0% { transform: translateX(0) rotate(-25deg); opacity: 0; }
+  10% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateX(160vw) rotate(-25deg); opacity: 0; }
+}
+
+.cosmic-center {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.cosmic-card {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(27,27,38,0.72);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 40px 34px;
+  text-align: center;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cosmic-icon {
+  width: 52px; height: 52px;
+  margin: 0 auto 6px;
+  border-radius: 14px;
+  background: var(--gold);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 24px rgba(232,181,77,0.5);
+}
+
+.cosmic-card h1 {
+  font-family: var(--font-display);
+  color: var(--text-on-ink);
+  font-size: 1.7rem;
+  font-weight: 500;
+}
+.cosmic-sub {
+  color: var(--text-on-ink-muted);
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+}
+
+.cosmic-card .field { text-align: left; color: var(--text-on-ink-muted); }
+.cosmic-card .field span { font-size: 0.82rem; }
+.cosmic-card .field input {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--text-on-ink);
+}
+.cosmic-card .field input::placeholder { color: rgba(166,164,179,0.6); }
+
+.password-wrap { position: relative; }
+.password-wrap input { width: 100%; padding-right: 42px; }
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  font-size: 0.95rem;
+  opacity: 0.55;
+}
+.password-toggle:hover { opacity: 1; }
+
+.cosmic-footer-link {
+  color: var(--text-on-ink-muted);
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+.cosmic-footer-link .inline-link { color: var(--gold); }
+
+.field-note {
+  color: var(--income-bright);
+  font-size: 0.85rem;
+  background: rgba(52,211,153,0.12);
+  border: 1px solid rgba(52,211,153,0.3);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+@media (max-width: 480px) {
+  .cosmic-card { padding: 30px 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .streak { animation: none; opacity: 0; }
+}
 @media (max-width: 900px) {
   .hero-stats { grid-template-columns: repeat(2, 1fr); }
   .feature-grid { grid-template-columns: repeat(2, 1fr); }
