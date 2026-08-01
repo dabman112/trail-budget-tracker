@@ -8,6 +8,17 @@
   the HTML/CSS does not need to change.
 */
 
+// Password show/hide toggles
+document.querySelectorAll(".password-toggle").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const input = document.getElementById(btn.dataset.target);
+    const isHidden = input.type === "password";
+    input.type = isHidden ? "text" : "password";
+    btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    btn.style.opacity = isHidden ? "1" : "0.55";
+  });
+});
+
 const signupForm = document.getElementById("signupForm");
 const loginForm = document.getElementById("loginForm");
 
