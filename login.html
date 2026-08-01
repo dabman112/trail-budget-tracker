@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in — Trail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-body">
+
+<nav class="nav">
+  <a href="index.html" class="brand">
+    <span class="brand-mark">₦</span>
+    <span class="brand-name">Trail</span>
+  </a>
+  <div class="nav-actions">
+    <a href="signup.html" class="link-btn">New here? Create an account</a>
+  </div>
+</nav>
+
+<main class="auth-wrap">
+  <form class="auth-card" id="loginForm">
+    <h1>Welcome back</h1>
+    <p class="auth-sub">Sign in to see your wallet balance.</p>
+
+    <label class="field">
+      <span>Email address</span>
+      <input type="email" id="loginEmail" required placeholder="you@example.com">
+    </label>
+
+    <label class="field">
+      <span>Password</span>
+      <input type="password" id="loginPassword" required placeholder="Your password">
+    </label>
+
+    <p class="field-error" id="loginError" hidden></p>
+
+    <button type="submit" class="btn btn-primary btn-block btn-lg">Sign in</button>
+
+    <p class="auth-footer-text">Don't have an account? <a href="signup.html" class="inline-link">Sign up here</a>.</p>
+  </form>
+</main>
+
+<script src="js/auth.js"></script>
+</body>
+</html>

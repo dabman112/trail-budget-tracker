@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign up — Trail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-body">
+
+<nav class="nav">
+  <a href="index.html" class="brand">
+    <span class="brand-mark">₦</span>
+    <span class="brand-name">Trail</span>
+  </a>
+  <div class="nav-actions">
+    <a href="login.html" class="link-btn">Already have an account? Sign in</a>
+  </div>
+</nav>
+
+<main class="auth-wrap">
+  <form class="auth-card" id="signupForm">
+    <h1>Create your account</h1>
+    <p class="auth-sub">Start tracking your money in under a minute.</p>
+
+    <label class="field">
+      <span>Full name</span>
+      <input type="text" id="signupName" required placeholder="e.g. Hamza Lawal">
+    </label>
+
+    <label class="field">
+      <span>Email address</span>
+      <input type="email" id="signupEmail" required placeholder="you@example.com">
+    </label>
+
+    <label class="field">
+      <span>Password</span>
+      <input type="password" id="signupPassword" required minlength="6" placeholder="At least 6 characters">
+    </label>
+
+    <label class="field">
+      <span>Confirm password</span>
+      <input type="password" id="signupConfirm" required minlength="6" placeholder="Re-enter your password">
+    </label>
+
+    <p class="field-error" id="signupError" hidden></p>
+    <p class="field-note" id="signupNote" hidden>Account created. Check your email to verify before logging in.</p>
+
+    <button type="submit" class="btn btn-primary btn-block btn-lg">Create account</button>
+
+    <p class="auth-footer-text">By signing up, you agree this is a student capstone prototype — no real financial services are provided.</p>
+  </form>
+</main>
+
+<script src="js/auth.js"></script>
+</body>
+</html>
