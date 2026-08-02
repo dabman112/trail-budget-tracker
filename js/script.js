@@ -21,6 +21,31 @@ const CATEGORY_COLORS = {
   other: "#8C8365"
 };
 
+/* ===== Count-up animation for summary/balance numbers ===== */
+const animationRunIds = new WeakMap();
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function animateValue(el, target, duration = 700) {
+  if (!el) return;
+  if (prefersReducedMotion) {
+    el.textContent = target.toLocaleString();
+    return;
+  }
+
+  const runId = Symbol();
+  animationRunIds.set(el, runId);
+  const start = performance.now();
+
+  function tick(now) {
+    if (animationRunIds.get(el) !== runId) return; // a newer animation took over
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(target * eased).toLocaleString();
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
 /* ===== Storage helpers (Supabase) ===== */
 async function loadTransactionsFromDb() {
   const { data, error } = await supabaseClient
@@ -125,10 +150,10 @@ function renderSummary() {
   const allInvestment = transactions.filter(t => t.type === "investment").reduce((a, t) => a + t.amount, 0);
   const balance = allIncome - allOutcome - allInvestment;
 
-  document.getElementById("totalIncome").textContent = income.toLocaleString();
-  document.getElementById("totalOutcome").textContent = outcome.toLocaleString();
-  document.getElementById("totalInvestment").textContent = investment.toLocaleString();
-  document.getElementById("walletBalance").textContent = balance.toLocaleString();
+  animateValue(document.getElementById("totalIncome"), income);
+  animateValue(document.getElementById("totalOutcome"), outcome);
+  animateValue(document.getElementById("totalInvestment"), investment);
+  animateValue(document.getElementById("walletBalance"), balance);
 
   renderRecommendation(income, outcome);
 }
@@ -423,3 +448,20 @@ async function init() {
   renderAll();
 }
 init();
+
+/* ===== Scroll reveal for dashboard sections ===== */
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
+} else {
+  // Fallback for older browsers: just show everything
+  document.querySelectorAll(".reveal").forEach(el => el.classList.add("is-visible"));
+}
