@@ -414,7 +414,19 @@ button { font-family: inherit; cursor: pointer; }
 .checklist li.is-done { background: var(--income-soft); text-decoration: line-through; color: var(--text-muted); }
 .checklist input { width: 18px; height: 18px; accent-color: var(--income); }
 
+.log-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .log-head h2 { font-size: 1.02rem; margin-bottom: 10px; }
+.btn-outline {
+  border: 1px solid var(--line);
+  background: var(--paper-card);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.82rem;
+  padding: 9px 16px;
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+.btn-outline:hover { background: var(--paper); }
 .log-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .log-list li {
   display: grid; grid-template-columns: 90px 1fr auto auto;
@@ -437,6 +449,7 @@ button { font-family: inherit; cursor: pointer; }
   position: fixed; inset: 0; background: rgba(18,18,26,0.6);
   display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10;
 }
+.modal-overlay[hidden] { display: none; }
 .modal {
   background: var(--paper-card); border-radius: var(--radius); padding: 24px;
   width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 14px;

@@ -1,5 +1,6 @@
 /* ===== State ===== */
-let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+let transactions = [];
+let currentUserId = null;
 let activeRange = "monthly";
 let activeType = "income";
 
@@ -20,9 +21,53 @@ const CATEGORY_COLORS = {
   other: "#8C8365"
 };
 
-/* ===== Storage helpers ===== */
-function saveTransactions() {
-  localStorage.setItem("transactions", JSON.stringify(transactions));
+/* ===== Storage helpers (Supabase) ===== */
+async function loadTransactionsFromDb() {
+  const { data, error } = await supabaseClient
+    .from("transactions")
+    .select("*")
+    .eq("user_id", currentUserId)
+    .order("date", { ascending: false });
+
+  if (error) {
+    console.error("Failed to load transactions:", error.message);
+    transactions = [];
+    return;
+  }
+
+  // Map Supabase rows (amount as string/numeric) into the shape the rest of the app expects
+  transactions = data.map(row => ({
+    id: row.id,
+    amount: Number(row.amount),
+    type: row.type,
+    category: row.category,
+    date: row.date
+  }));
+}
+
+async function addTransactionToDb(entry) {
+  const { data, error } = await supabaseClient
+    .from("transactions")
+    .insert({
+      user_id: currentUserId,
+      amount: entry.amount,
+      type: entry.type,
+      category: entry.category,
+      date: entry.date
+    })
+    .select()
+    .single();
+
+  if (error) {
+    console.error("Failed to save entry:", error.message);
+    return null;
+  }
+  return { id: data.id, amount: Number(data.amount), type: data.type, category: data.category, date: data.date };
+}
+
+async function deleteTransactionFromDb(id) {
+  const { error } = await supabaseClient.from("transactions").delete().eq("id", id);
+  if (error) console.error("Failed to delete entry:", error.message);
 }
 
 function todayKey() {
@@ -135,10 +180,11 @@ function renderLog() {
   });
 
   listEl.querySelectorAll(".log-delete").forEach(btn => {
-    btn.addEventListener("click", () => {
-      transactions = transactions.filter(t => String(t.id) !== btn.dataset.id);
-      saveTransactions();
-      renderAll();
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.id;
+      transactions = transactions.filter(t => String(t.id) !== id);
+      renderAll(); // optimistic UI update
+      await deleteTransactionFromDb(id);
     });
   });
 }
@@ -337,7 +383,7 @@ document.querySelectorAll(".type-btn").forEach(btn => {
 document.getElementById("categoryField").style.display = "none";
 
 /* ===== Form submit ===== */
-form.addEventListener("submit", (e) => {
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const amount = Number(document.getElementById("entryAmount").value);
   const date = document.getElementById("entryDate").value;
@@ -349,17 +395,31 @@ form.addEventListener("submit", (e) => {
     return;
   }
 
-  transactions.push({
-    id: Date.now(),
+  const submitBtn = form.querySelector(".btn-submit, button[type=submit]");
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Saving…"; }
+
+  const saved = await addTransactionToDb({
     amount,
     type,
     category: type === "outcome" ? category : type,
     date
   });
-  saveTransactions();
+
+  if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Save entry"; }
+
+  if (saved) {
+    transactions.push(saved);
+  }
   closeModal();
   renderAll();
 });
 
 /* ===== Init ===== */
-renderAll();
+async function init() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) return; // authGuard.js already handles the redirect
+  currentUserId = session.user.id;
+  await loadTransactionsFromDb();
+  renderAll();
+}
+init();
