@@ -3,7 +3,7 @@
 A capstone project for the eHealth Africa 2026 Design Phase Cohort. A static, client-side budget tracker with a marketing landing page and a working dashboard app — built with HTML, CSS, and vanilla JavaScript.
 
 ## Live demo
-_Add your deployed Vercel link here once deployed._
+(https://trail-budget-tracker.vercel.app/).
 
 ## Figma design
 _Add your Figma file link here._
