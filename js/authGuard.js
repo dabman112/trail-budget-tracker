@@ -1,8 +1,4 @@
-/*
-  DASHBOARD ROUTE GUARD
-  Runs before the dashboard renders. If there's no logged-in Supabase
-  session, bounce back to the login page immediately.
-*/
+
 (async function guardDashboard() {
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (!session) {
