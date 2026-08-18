@@ -58,7 +58,7 @@ if (signupForm) {
       return;
     }
 
-    // Email confirmation is on, so there's no session yet.
+    // Email confirmation is on, 
     noteEl.textContent = "Account created! Check your email for a verification link, then sign in.";
     noteEl.hidden = false;
     signupForm.reset();
