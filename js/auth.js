@@ -1,9 +1,3 @@
-/*
-  REAL AUTH LOGIC — powered by Supabase.
-  Sign up sends a verification email (Supabase handles this automatically
-  since "Confirm email" is enabled). The user can only log in after
-  clicking the link in that email.
-*/
 
 const signupForm = document.getElementById("signupForm");
 const loginForm = document.getElementById("loginForm");
