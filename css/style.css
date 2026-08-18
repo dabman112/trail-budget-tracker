@@ -1,4 +1,4 @@
-/* ===== Tokens ===== */
+/*  Tokens */
 :root {
   --ink: #12121A;
   --ink-raised: #1B1B26;
@@ -43,7 +43,7 @@ p { margin: 0; line-height: 1.55; }
 a { text-decoration: none; color: inherit; }
 button { font-family: inherit; cursor: pointer; }
 
-/* ===== Buttons ===== */
+/*  Buttons  */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -620,7 +620,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-/* ===== Scroll reveal (dashboard sections) ===== */
+/* the dashboard to when its been Scroll it reveals    */
 .reveal {
   opacity: 0;
   transform: translateY(24px);
